@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:http_parser/http_parser.dart';
 
 class ApiService {
   // Alamat backend CukurIn yang berjalan di komputer lokal.
@@ -45,9 +47,23 @@ class ApiService {
 
   // Mengolah respons dari backend.
   static dynamic _handleResponse(http.Response response) {
-    final dynamic data = response.body.isNotEmpty
-        ? jsonDecode(response.body)
-        : null;
+  dynamic data;
+
+    try {
+      data = response.body.isNotEmpty
+          ? jsonDecode(response.body)
+          : null;
+    } catch (e) {
+      final bodyPreview = response.body.length > 500
+          ? response.body.substring(0, 500)
+          : response.body;
+
+      throw Exception(
+        'Respons backend bukan JSON. '
+        'Status: ${response.statusCode}. '
+        'Isi respons: $bodyPreview',
+      );
+    }
 
     if (response.statusCode >= 200 &&
         response.statusCode < 300) {
@@ -143,5 +159,55 @@ class ApiService {
     }
 
     return response;
+  }
+
+  static Future<dynamic> uploadPaymentProof({
+  required int idBooking,
+  required XFile image,
+}) async {
+  final token = await getToken();
+
+  final fileName = image.name.toLowerCase();
+
+  MediaType contentType;
+
+  if (fileName.endsWith('.jpg') || fileName.endsWith('.jpeg')) {
+    contentType = MediaType('image', 'jpeg');
+  } else if (fileName.endsWith('.png')) {
+    contentType = MediaType('image', 'png');
+  } else if (fileName.endsWith('.webp')) {
+    contentType = MediaType('image', 'webp');
+  } else {
+    throw Exception('Format file harus JPG, PNG, atau WEBP.');
+  }
+
+  final request = http.MultipartRequest(
+    'POST',
+    Uri.parse('$baseUrl/payments/$idBooking'),
+  );
+
+  request.headers['Accept'] = 'application/json';
+
+  if (token != null) {
+    request.headers['Authorization'] = 'Bearer $token';
+  }
+
+  request.files.add(
+    http.MultipartFile.fromBytes(
+      'buktiPembayaran',
+      await image.readAsBytes(),
+      filename: image.name,
+      contentType: contentType,
+    ),
+  );
+
+  final streamedResponse = await request.send();
+  final response = await http.Response.fromStream(streamedResponse);
+
+  return _handleResponse(response);
+}
+
+  static Future<dynamic> getQris() async {
+    return await get('/payments/qris');
   }
 }

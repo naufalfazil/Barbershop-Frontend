@@ -1,5 +1,5 @@
-
 import 'package:flutter/material.dart';
+import 'package:frontend_asas/pages/customer/booking_page.dart';
 import '../../service/api.dart';
 
 class HomePage extends StatefulWidget {
@@ -464,10 +464,11 @@ class _HomePageState extends State<HomePage> {
                   height: 35,
                   child: ElevatedButton(
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Halaman booking akan dibuat selanjutnya.',
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => BookingPage(
+                            service: service,
                           ),
                         ),
                       );
