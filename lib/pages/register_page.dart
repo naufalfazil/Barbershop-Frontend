@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:frontend_asas/pages/customer/home_page.dart';
+import 'package:frontend_asas/pages/login_page.dart';
 import '../service/api.dart';
-import 'login_page.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -39,7 +40,8 @@ class _RegisterPageState extends State<RegisterPage> {
     });
 
     try {
-      await ApiService.post(
+      // Mengirim data register ke backend
+      final response = await ApiService.post(
         '/auth/register',
         body: {
           'name': nameController.text.trim(),
@@ -49,19 +51,18 @@ class _RegisterPageState extends State<RegisterPage> {
         },
       );
 
+      // Simpan token dari backend
+      await ApiService.saveToken(response['token']);
+
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registrasi berhasil! Silakan login.'),
-          backgroundColor: Colors.green,
-        ),
-      );
-
+      // Langsung masuk ke HomePage
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
-          builder: (context) => const LoginPage(),
+          builder: (context) => HomePage(
+            userName: response['user']['name'],
+          ),
         ),
       );
     } catch (e) {
@@ -333,12 +334,7 @@ class _RegisterPageState extends State<RegisterPage> {
               children: [
                 IconButton(
                   onPressed: () {
-                    Navigator.pushReplacement(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const LoginPage(),
-                      ),
-                    );
+                    Navigator.pop(context);
                   },
                   icon: const Icon(
                     Icons.arrow_back,
