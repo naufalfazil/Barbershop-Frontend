@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend_asas/pages/cashier/cashier_home_page.dart';
 import 'package:frontend_asas/pages/customer/home_page.dart';
 import 'package:frontend_asas/pages/register_page.dart';
 import '../service/api.dart';
@@ -21,7 +22,7 @@ class _LoginPageState extends State<LoginPage> {
   bool loading = false;
 
   // WARNA APLIKASI
-  static const Color teal = Color.fromARGB(255, 233, 210, 9);
+  static const Color teal = Color(0xFFEAB308);
   static const Color panelColor = Color.fromARGB(255, 12, 12, 12);
   static const Color inputColor = Color(0xFF252525);
   static const Color borderColor = Color(0xFF3A3A3A);
@@ -65,10 +66,12 @@ Future<void> login() async {
         ),
       );
     } else if (role == 'kasir') {
-      // TODO: Navigasi ke KasirPage
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Dashboard Kasir belum tersedia.'),
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CashierHomePage(
+            userName: user['name'],
+          ),
         ),
       );
     } else {

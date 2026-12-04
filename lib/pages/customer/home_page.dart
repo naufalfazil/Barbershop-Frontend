@@ -14,7 +14,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   static const Color backgroundColor = Color(0xFF080808);
   static const Color cardColor = Color(0xFF191919);
-  static const Color accentColor = Color(0xFFE9D209);
+  static const Color accentColor = Color(0xFFEAB308);
   static const Color primaryText = Color(0xFFF5F5F5);
   static const Color secondaryText = Color(0xFF999999);
 

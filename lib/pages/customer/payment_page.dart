@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:frontend_asas/service/qris_download.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../service/api.dart';
 
@@ -16,7 +17,7 @@ class PaymentPage extends StatefulWidget {
 }
 
 class _PaymentPageState extends State<PaymentPage> {
-  static const Color yellow = Color(0xFFE9D209);
+  static const Color yellow = Color(0xFFEAB308);
   static const Color background = Color(0xFF0C0C0C);
   static const Color cardColor = Color(0xFF252525);
   static const Color primaryText = Color(0xFFF5F5F5);
@@ -127,13 +128,14 @@ class _PaymentPageState extends State<PaymentPage> {
             ),
             actions: [
               TextButton(
+                style: TextButton.styleFrom(backgroundColor: yellow),
                 onPressed: () {
                   Navigator.pop(dialogContext); // Tutup dialog
                   Navigator.pop(context);        // Kembali ke Home
                 },
                 child: const Text(
                   'Selesai',
-                  style: TextStyle(color: yellow),
+                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
@@ -157,6 +159,30 @@ class _PaymentPageState extends State<PaymentPage> {
       }
     }
   }
+
+  Future<void> downloadQris() async {
+  if (qrisImageUrl == null) return;
+
+  try {
+    await QrisDownload.download(qrisImageUrl!);
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('QRIS berhasil disimpan.'),
+      ),
+    );
+  } catch (e) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('Gagal download QRIS: $e'),
+      ),
+    );
+  }
+}
 
   String formatRupiah(dynamic value) {
     final price = double.tryParse(value.toString()) ?? 0;
@@ -238,7 +264,7 @@ class _PaymentPageState extends State<PaymentPage> {
                   else if (qrisImageUrl != null)
                     Image.network(
                       qrisImageUrl!,
-                      height: 240,
+                      height: 350,
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) {
                         return const Text(
@@ -252,14 +278,25 @@ class _PaymentPageState extends State<PaymentPage> {
                       'QRIS belum tersedia.',
                       style: TextStyle(color: primaryText),
                     ),
+
                   const SizedBox(height: 12),
-                  const Text(
-                    'QRIS CukurIn',
-                    style: TextStyle(
-                      color: primaryText,
-                      fontWeight: FontWeight.bold,
+
+                  Text("Unduh atau screenshot gambar QRIS", style: TextStyle(color: secondaryText),),
+
+                  const SizedBox(height: 12),
+
+                    OutlinedButton.icon(
+                      onPressed: qrisImageUrl == null ? null : downloadQris,
+                      icon: const Icon(Icons.download, color: Colors.black,),
+                      label: const Text('Download QRIS', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor:yellow,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28,
+                          vertical: 16,
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -350,14 +387,6 @@ class _PaymentPageState extends State<PaymentPage> {
                           : selectedImage!.name,
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: primaryText),
-                    ),
-                    const SizedBox(height: 5),
-                    const Text(
-                      'JPG, PNG, atau WEBP • Maksimal 2 MB',
-                      style: TextStyle(
-                        color: secondaryText,
-                        fontSize: 12,
-                      ),
                     ),
                   ],
                 ),

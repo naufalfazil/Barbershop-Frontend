@@ -24,7 +24,7 @@ class _RegisterPageState extends State<RegisterPage> {
   bool loading = false;
 
   // WARNA APLIKASI
-  static const Color teal = Color.fromARGB(255, 233, 210, 9);
+  static const Color teal = Color(0xFFEAB308);
   static const Color panelColor = Color.fromARGB(255, 12, 12, 12);
   static const Color inputColor = Color(0xFF252525);
   static const Color borderColor = Color(0xFF3A3A3A);

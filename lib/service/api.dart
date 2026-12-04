@@ -162,52 +162,102 @@ class ApiService {
   }
 
   static Future<dynamic> uploadPaymentProof({
-  required int idBooking,
-  required XFile image,
-}) async {
-  final token = await getToken();
+    required int idBooking,
+    required XFile image,
+  }) async {
+    final token = await getToken();
 
-  final fileName = image.name.toLowerCase();
+    final fileName = image.name.toLowerCase();
 
-  MediaType contentType;
+    MediaType contentType;
 
-  if (fileName.endsWith('.jpg') || fileName.endsWith('.jpeg')) {
-    contentType = MediaType('image', 'jpeg');
-  } else if (fileName.endsWith('.png')) {
-    contentType = MediaType('image', 'png');
-  } else if (fileName.endsWith('.webp')) {
-    contentType = MediaType('image', 'webp');
-  } else {
-    throw Exception('Format file harus JPG, PNG, atau WEBP.');
+    if (fileName.endsWith('.jpg') || fileName.endsWith('.jpeg')) {
+      contentType = MediaType('image', 'jpeg');
+    } else if (fileName.endsWith('.png')) {
+      contentType = MediaType('image', 'png');
+    } else if (fileName.endsWith('.webp')) {
+      contentType = MediaType('image', 'webp');
+    } else {
+      throw Exception('Format file harus JPG, PNG, atau WEBP.');
+    }
+
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse('$baseUrl/payments/$idBooking'),
+    );
+
+    request.headers['Accept'] = 'application/json';
+
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'buktiPembayaran',
+        await image.readAsBytes(),
+        filename: image.name,
+        contentType: contentType,
+      ),
+    );
+
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+
+    return _handleResponse(response);
   }
-
-  final request = http.MultipartRequest(
-    'POST',
-    Uri.parse('$baseUrl/payments/$idBooking'),
-  );
-
-  request.headers['Accept'] = 'application/json';
-
-  if (token != null) {
-    request.headers['Authorization'] = 'Bearer $token';
-  }
-
-  request.files.add(
-    http.MultipartFile.fromBytes(
-      'buktiPembayaran',
-      await image.readAsBytes(),
-      filename: image.name,
-      contentType: contentType,
-    ),
-  );
-
-  final streamedResponse = await request.send();
-  final response = await http.Response.fromStream(streamedResponse);
-
-  return _handleResponse(response);
-}
 
   static Future<dynamic> getQris() async {
     return await get('/payments/qris');
   }
+
+  static Future<dynamic> getPendingPayments() async {
+    return await get('/payments/pending');
+  }
+
+  static Future<dynamic> getPaymentById(int idPembayaran) async {
+    return await get('/payments/$idPembayaran');
+  }
+
+  static Future<dynamic> verifyPayment({
+      required int idPembayaran,
+      required String keputusan,
+      String? alasanPenolakan,
+    }) async {
+      final body = <String, dynamic>{
+        'keputusan': keputusan,
+      };
+
+      if (alasanPenolakan != null) {
+        body['alasanPenolakan'] = alasanPenolakan;
+      }
+
+      return await patch('/payments/$idPembayaran/verify', body: body);
+    }
+
+    static Future<dynamic> getAllBookings() async {
+    return await get('/bookings');
+  }
+
+  static Future<dynamic> updateBookingStatus({
+    required int idPemesanan,
+    required String statusPemesanan,
+  }) async {
+    return await patch(
+      '/bookings/$idPemesanan/status',
+      body: {
+        'statusPemesanan': statusPemesanan,
+      },
+    );
+  }
+
+  static Future<dynamic> getPaymentHistory() async {
+    return await get('/payments/history');
+  }
+
+  static Future<dynamic> getCashierDashboard() async {
+    return await get('/dashboard/kasir');
+  }
+
+  
 }
