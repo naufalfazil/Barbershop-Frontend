@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:frontend_asas/pages/admin/admin_home_page.dart';
 import 'package:frontend_asas/pages/cashier/cashier_home_page.dart';
 import 'package:frontend_asas/pages/customer/home_page.dart';
 import 'package:frontend_asas/pages/register_page.dart';
@@ -27,75 +28,69 @@ class _LoginPageState extends State<LoginPage> {
   static const Color inputColor = Color(0xFF252525);
   static const Color borderColor = Color(0xFF3A3A3A);
   static const Color primaryText = Color(0xFFF5F5F5);
-  static const Color secondaryText = Color(0xFFAAAAAA); 
+  static const Color secondaryText = Color(0xFFAAAAAA);
 
   // LOGIN
-  
-Future<void> login() async {
-  if (!_formKey.currentState!.validate()) return;
 
-  setState(() {
-    loading = true;
-  });
+  Future<void> login() async {
+    if (!_formKey.currentState!.validate()) return;
 
-  try {
-    final response = await ApiService.login(
-      email: emailController.text.trim(),
-      password: passwordController.text,
-    );
+    setState(() {
+      loading = true;
+    });
 
-    if (!mounted) return;
-
-    final user = response['user'];
-    final role = user['role'];
-
-    if (role == 'customer') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => HomePage(
-            userName: user['name'],
-          ),
-        ),
+    try {
+      final response = await ApiService.login(
+        email: emailController.text.trim(),
+        password: passwordController.text,
       );
-    } else if (role == 'admin') {
-      // TODO: Navigasi ke AdminPage
+
+      if (!mounted) return;
+
+      final user = response['user'];
+      final role = user['role'];
+
+      if (role == 'customer') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomePage(userName: user['name']),
+          ),
+        );
+      } else if (role == 'admin') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AdminHomePage(userName: user['name']),
+          ),
+        );
+      } else if (role == 'kasir') {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => CashierHomePage(userName: user['name']),
+          ),
+        );
+      } else {
+        throw Exception('Role pengguna tidak dikenali.');
+      }
+    } catch (e) {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Dashboard Admin belum tersedia.'),
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          backgroundColor: Colors.red,
         ),
       );
-    } else if (role == 'kasir') {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => CashierHomePage(
-            userName: user['name'],
-          ),
-        ),
-      );
-    } else {
-      throw Exception('Role pengguna tidak dikenali.');
-    }
-  } catch (e) {
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          e.toString().replaceFirst('Exception: ', ''),
-        ),
-        backgroundColor: Colors.red,
-      ),
-    );
-  } finally {
-    if (mounted) {
-      setState(() {
-        loading = false;
-      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
     }
   }
-}
 
   // DISPOSE CONTROLLER
   @override
@@ -113,38 +108,23 @@ Future<void> login() async {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: const TextStyle(
-        color: secondaryText,
-        fontSize: 14,
-      ),
-      prefixIcon: Icon(
-        prefixIcon,
-        size: 19,
-        color: secondaryText,
-      ),
+      hintStyle: const TextStyle(color: secondaryText, fontSize: 14),
+      prefixIcon: Icon(prefixIcon, size: 19, color: secondaryText),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: inputColor,
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 18,
-        vertical: 15,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(30),
         borderSide: BorderSide.none,
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(30),
-        borderSide: const BorderSide(
-          color: borderColor,
-        ),
+        borderSide: const BorderSide(color: borderColor),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(30),
-        borderSide: const BorderSide(
-          color: secondaryText,
-          width: 1.5,
-        ),
+        borderSide: const BorderSide(color: secondaryText, width: 1.5),
       ),
     );
   }
@@ -157,15 +137,10 @@ Future<void> login() async {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/barbershop.webp',
-            fit: BoxFit.cover,
-          ),
+          Image.asset('assets/images/barbershop.webp', fit: BoxFit.cover),
 
           // OVERLAY GAMBAR
-          Container(
-            color: Colors.black.withOpacity(0.6),
-          ),
+          Container(color: Colors.black.withOpacity(0.6)),
 
           // TEKS HEADER
           const Positioned(
@@ -184,10 +159,7 @@ Future<void> login() async {
                 ),
                 Text(
                   'Welcome to CukurIn',
-                  style: TextStyle(
-                    fontSize: 15,
-                    color:primaryText,
-                  ),
+                  style: TextStyle(fontSize: 15, color: primaryText),
                 ),
               ],
             ),
@@ -202,10 +174,7 @@ Future<void> login() async {
     return TextFormField(
       controller: emailController,
       keyboardType: TextInputType.emailAddress,
-      style: const TextStyle(
-        color: primaryText,
-        fontSize: 15,
-      ),
+      style: const TextStyle(color: primaryText, fontSize: 15),
       decoration: inputDecoration(
         hintText: 'Email',
         prefixIcon: Icons.email_outlined,
@@ -215,9 +184,7 @@ Future<void> login() async {
           return 'Email wajib diisi';
         }
 
-        if (!RegExp(
-          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-        ).hasMatch(value.trim())) {
+        if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(value.trim())) {
           return 'Format email tidak valid';
         }
 
@@ -231,10 +198,7 @@ Future<void> login() async {
     return TextFormField(
       controller: passwordController,
       obscureText: hidePassword,
-      style: const TextStyle(
-        color: primaryText,
-        fontSize: 15,
-      ),
+      style: const TextStyle(color: primaryText, fontSize: 15),
       decoration: inputDecoration(
         hintText: 'Password',
         prefixIcon: Icons.lock_outline,
@@ -245,9 +209,7 @@ Future<void> login() async {
             });
           },
           icon: Icon(
-            hidePassword
-                ? Icons.visibility_off
-                : Icons.visibility,
+            hidePassword ? Icons.visibility_off : Icons.visibility,
             color: secondaryText,
           ),
         ),
@@ -281,14 +243,10 @@ Future<void> login() async {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (context) => const RegisterPage(),
-                ),
+                MaterialPageRoute(builder: (context) => const RegisterPage()),
               );
             },
-            style: TextButton.styleFrom(
-              padding: EdgeInsets.zero,
-            ),
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
             child: const Text(
               'Sign Up',
               style: TextStyle(
@@ -330,10 +288,7 @@ Future<void> login() async {
               )
             : const Text(
                 'Login',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
       ),
     );

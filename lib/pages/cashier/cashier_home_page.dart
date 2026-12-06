@@ -313,10 +313,20 @@ class _CashierHomePageState extends State<CashierHomePage> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         actions: [
-          IconButton(
-            onPressed: handleLogout,
-            icon: const Icon(Icons.logout),
-            tooltip: 'Logout',
+          Padding(
+            padding: const EdgeInsets.only(right: 14),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Color(0xFF292929),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                onPressed: handleLogout,
+                icon: const Icon(Icons.logout,
+                size: 16,),
+                tooltip: 'Logout',
+              ),
+            ),
           ),
         ],
       ),

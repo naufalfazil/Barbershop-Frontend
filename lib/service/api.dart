@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http_parser/http_parser.dart';
+import 'dart:typed_data';
 
 class ApiService {
   // Alamat backend CukurIn yang berjalan di komputer lokal.
@@ -259,5 +260,176 @@ class ApiService {
     return await get('/dashboard/kasir');
   }
 
+  static Future<dynamic> getAdminDashboard() async {
+    return await get('/dashboard/admin');
+  }
+
+  static Future<dynamic> getBarbers({bool showAll = false}) async {
+    final endpoint = showAll ? '/barbers?all=true' : '/barbers';
+    return await get(endpoint);
+  }
+
+  static Future<dynamic> getBarbersForAdmin() async {
+    return await get('/barbers/admin/all');
+  }
   
+  static Future<dynamic> saveBarber({
+    int? idPegawai,
+    required String namaPegawai,
+    required String deskripsi,
+    XFile? image,
+  }) async {
+    final token = await getToken();
+  
+    final isEdit = idPegawai != null;
+  
+    final request = http.MultipartRequest(
+      isEdit ? 'PUT' : 'POST',
+      Uri.parse(
+        isEdit
+            ? '$baseUrl/barbers/$idPegawai'
+            : '$baseUrl/barbers',
+      ),
+    );
+  
+    request.headers['Accept'] = 'application/json';
+  
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+  
+    request.fields['namaPegawai'] = namaPegawai;
+    request.fields['deskripsi'] = deskripsi;
+  
+    if (image != null) {
+      final fileName = image.name.toLowerCase();
+  
+      MediaType contentType;
+  
+      if (fileName.endsWith('.jpg') || fileName.endsWith('.jpeg')) {
+        contentType = MediaType('image', 'jpeg');
+      } else if (fileName.endsWith('.png')) {
+        contentType = MediaType('image', 'png');
+      } else if (fileName.endsWith('.webp')) {
+        contentType = MediaType('image', 'webp');
+      } else {
+        throw Exception('Format foto harus JPG, PNG, atau WEBP.');
+      }
+  
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'foto',
+          await image.readAsBytes(),
+          filename: image.name,
+          contentType: contentType,
+        ),
+      );
+    }
+  
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+  
+    return _handleResponse(response);
+  }
+
+  static Future<dynamic> getServicesForAdmin() async {
+    return await get('/services/admin/all');
+  }
+
+  static Future<dynamic> updateServiceStatus(
+    int idLayanan,
+    String status,
+  ) async {
+    return await patch(
+      '/services/$idLayanan/status',
+      body: {'status': status},
+    );
+  }
+
+  static Future<dynamic> saveService({
+    int? idLayanan,
+    required String namaLayanan,
+    required String deskripsi,
+    required String harga,
+    required String durasiMenit,
+    XFile? image,
+  }) async {
+    final token = await getToken();
+    final isEdit = idLayanan != null;
+  
+    final request = http.MultipartRequest(
+      isEdit ? 'PUT' : 'POST',
+      Uri.parse(
+        isEdit
+            ? '$baseUrl/services/$idLayanan'
+            : '$baseUrl/services',
+      ),
+    );
+  
+    request.headers['Accept'] = 'application/json';
+  
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+  
+    request.fields['namaLayanan'] = namaLayanan;
+    request.fields['deskripsi'] = deskripsi;
+    request.fields['harga'] = harga;
+    request.fields['durasiMenit'] = durasiMenit;
+  
+    if (image != null) {
+      final extension = image.name.split('.').last.toLowerCase();
+  
+      final contentType = extension == 'png'
+          ? MediaType('image', 'png')
+          : extension == 'webp'
+              ? MediaType('image', 'webp')
+              : MediaType('image', 'jpeg');
+  
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'foto',
+          await image.readAsBytes(),
+          filename: image.name,
+          contentType: contentType,
+        ),
+      );
+    }
+  
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+  
+    return _handleResponse(response);
+  }
+
+  static Future<dynamic> getCashiers() async {
+    return await get('/users/cashiers');
+  }
+
+  static Future<dynamic> createCashier({
+    required String name,
+    required String email,
+    required String password,
+    String? noTelepon,
+  }) async {
+    return await post(
+      '/users/cashier',
+      body: {
+        'name': name,
+        'email': email,
+        'password': password,
+        'no_telepon': noTelepon,
+      },
+    );
+  }
+
+  static Future<dynamic> updateCashierStatus(
+    int idUser,
+    int statusAktif,
+  ) async {
+    return await patch(
+      '/users/cashier/$idUser/status',
+      body: {'statusAktif': statusAktif},
+    );
+  }
 }
